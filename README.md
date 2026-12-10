@@ -222,7 +222,13 @@ defaults to a light set:
 gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark
 ```
 
-Both settings are per user, not per session, so GTK apps in your KDE session change too. If you
+Qt and KDE apps read their own settings file, not gsettings:
+
+```bash
+kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
+```
+
+The GTK settings are per user, not per session, so GTK apps in your KDE session change too. If you
 want Qt apps styled by Kvantum instead, set `QT_QPA_PLATFORMTHEME "kvantum"` in `cfg/misc.kdl`
 and skip this step — but then GTK and Qt apps will not match each other.
 
@@ -321,6 +327,7 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
+| Qt icon theme step added | `gsettings icon-theme` is GTK-only; Qt/KDE apps read `kdeglobals [Icons] Theme`, which was still on the light `Papirus` |
 | Cursor-theme consistency step added | `cfg/misc.kdl` sets the X cursor while GTK apps read the gsettings value; on a KDE base they differ (`capitaine-cursors` vs `Bibata-Modern-Ice`) |
 | GTK theme step added, Kvantum left to KDE | `QT_QPA_PLATFORMTHEME "gtk3"` means Qt apps read the GTK theme; without `adw-gtk-theme` the session falls back to Breeze while the rice's palette is Kanagawa |
 | `screenshot-path` points at `~/Pictures/Screenshots` | it was `null`, so `CTRL+Shift+1/2/3` put the shot on the clipboard and saved nothing |
