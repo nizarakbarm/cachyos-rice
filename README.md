@@ -205,7 +205,21 @@ XDG_CURRENT_DESKTOP=niri dbus-run-session -- /usr/lib/xdg-desktop-portal --verbo
 
 The wallpaper lives in [`wallpapers/`](wallpapers), set it up through Noctalia or however you normally do.
 
-**6. Log out and back in** if you replaced your Niri config. Before you do, make sure Niri can parse it:
+**6. Give GTK and Qt apps the same dark theme**
+
+`cfg/misc.kdl` sets `QT_QPA_PLATFORMTHEME "gtk3"`, so Qt apps follow the GTK theme instead of
+Kvantum. The theme CachyOS ships with this rice is the libadwaita GTK3 port:
+
+```bash
+sudo pacman -S --needed adw-gtk-theme
+gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
+```
+
+That setting is per user, not per session, so GTK apps in your KDE session change too. If you
+want Qt apps styled by Kvantum instead, set `QT_QPA_PLATFORMTHEME "kvantum"` in `cfg/misc.kdl`
+and skip this step — but then GTK and Qt apps will not match each other.
+
+**7. Log out and back in** if you replaced your Niri config. Before you do, make sure Niri can parse it:
 
 ```bash
 niri validate
@@ -264,6 +278,7 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
+| GTK theme step added, Kvantum left to KDE | `QT_QPA_PLATFORMTHEME "gtk3"` means Qt apps read the GTK theme; without `adw-gtk-theme` the session falls back to Breeze while the rice's palette is Kanagawa |
 | `screenshot-path` points at `~/Pictures/Screenshots` | it was `null`, so `CTRL+Shift+1/2/3` put the shot on the clipboard and saved nothing |
 | `xdg-desktop-portal/niri-portals.conf` added | niri ships one preferring the Mutter-only gnome backend, so ScreenCast/Screenshot had no working implementation; this copy keeps its keys and routes those two to `wlr` |
 | Dead `output "HDMI-A-1"` block commented out | that connector and 100 Hz mode exist on one machine only; Niri otherwise ignores it silently |
