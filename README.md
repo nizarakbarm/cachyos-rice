@@ -181,14 +181,18 @@ niri msg outputs
 Screencast and screenshot go through `xdg-desktop-portal`. `niri` ships
 `/usr/share/xdg-desktop-portal/niri-portals.conf`, which prefers `gnome;gtk;` — but the
 gnome backend is Mutter-based and cannot run under niri, so out of the box OBS and
-browser screen share find nothing. Install the backend that speaks niri's protocol, plus
-the keyring the shipped file asks for:
+browser screen share find nothing. Install the backend that speaks niri's protocol:
 
 ```bash
-sudo pacman -S --needed xdg-desktop-portal-wlr gnome-keyring
+sudo pacman -S --needed xdg-desktop-portal-wlr
 mkdir -p ~/.config/xdg-desktop-portal
 cp -n xdg-desktop-portal/niri-portals.conf ~/.config/xdg-desktop-portal/
 ```
+
+The stock file also wants `gnome-keyring` for `Secret`. On a KDE-based install you already
+have the replacement: `ksecretd` serves the same portal and `org.freedesktop.secrets`, and
+`kwallet-pam` unlocks the wallet at login. The copy in this repo routes `Secret` to
+`kwallet` instead, so `gnome-keyring` stays out. Change that line back if you do run it.
 
 `xdg-desktop-portal/niri-portals.conf` keeps every key of the stock file and only routes
 `ScreenCast` / `Screenshot` to `wlr` (niri implements `zwlr_screencopy_manager_v1`).
