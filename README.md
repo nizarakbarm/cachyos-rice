@@ -296,6 +296,23 @@ The one I'm running at the time of writing. Noctalia moves fast, so if something
 </details>
 
 <details>
+<summary><b>Why do windows have no titlebar or close button?</b></summary>
+<br>
+<code>cfg/misc.kdl</code> sets <code>prefer-no-csd</code>, which asks clients not to draw their own
+decorations, and Niri draws none of its own either — in a tiling layout a titlebar is wasted
+space. Close with the compositor instead:
+
+| Action | Binding |
+|---|---|
+| Close the focused window | <kbd>Mod</kbd>+<kbd>Q</kbd> |
+| Close a terminal tab / split | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> |
+| Close the window from inside the app | <kbd>Alt</kbd>+<kbd>F4</kbd> (unbound in Niri, so it reaches the app) |
+
+Want the decorations back anyway? <code>window-decoration = client</code> in the terminal's own
+config forces a client-side header bar, but Niri will still tile it.
+</details>
+
+<details>
 <summary><b>How do I make the bar auto-hide?</b></summary>
 <br>
 Noctalia keeps bar state in <code>~/.local/state/noctalia/settings.toml</code>, not in the
