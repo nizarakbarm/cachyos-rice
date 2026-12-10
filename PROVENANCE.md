@@ -34,6 +34,9 @@ Measured against `cachyos-niri-noctalia` 1.4.0-1, counted with the script under
 author (Kanagawa colours), together with `kitty/`, `fastfetch/`, `wallpapers/`, `assets/`,
 `screenshots/`.
 
+Added by this fork: `SECURITY.md`, `PROVENANCE.md`, `xdg-desktop-portal/niri-portals.conf`,
+`.github/workflows/validate.yml`.
+
 ## Consequence
 
 You do not need this repository to get the Niri setup. CachyOS ships it, signed:
