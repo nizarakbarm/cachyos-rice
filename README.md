@@ -268,6 +268,32 @@ The one I'm running at the time of writing. Noctalia moves fast, so if something
 </details>
 
 <details>
+<summary><b>How do I make the bar auto-hide?</b></summary>
+<br>
+Noctalia keeps bar state in <code>~/.local/state/noctalia/settings.toml</code>, not in the
+<code>config.toml</code> this repo ships. Set it through IPC so that file stays consistent:
+
+```bash
+noctalia msg config-set bar.default.auto_hide true
+noctalia msg config-set bar.default.auto_hide_delay_ms 300        # optional grace period
+noctalia msg config-set bar.default.auto_hide_reserve_space true  # gap only while visible
+```
+
+Smart mode hides only when the active workspace has windows and stays visible on an empty
+one. It needs <code>auto_hide</code> off:
+
+```bash
+noctalia msg config-set bar.default.auto_hide false
+noctalia msg config-set bar.default.smart_auto_hide true
+```
+
+Runtime only, never written to the config: <code>noctalia msg bar-hide</code>,
+<code>bar-show</code>, <code>bar-toggle</code>, <code>bar-reserve-toggle</code>, and
+<code>bar-layer-set overlay</code> to peek the bar above a fullscreen window. Per-monitor
+overrides go under <code>[bar.default.monitor."DP-3"]</code> in the same file.
+</details>
+
+<details>
 <summary><b>Can I use your wallpaper?</b></summary>
 <br>
 Sure, grab it from <a href="wallpapers"><code>wallpapers/</code></a>.
