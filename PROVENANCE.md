@@ -14,21 +14,23 @@ The upstream repo's `niri/` tree is a recolour of the config that ships inside C
 signed package `cachyos-niri-noctalia`, installed under `/etc/skel/.config/`. It is not
 written from scratch.
 
-Measured against `cachyos-niri-noctalia` 1.4.0-1, counted with the script under
-[Re-derive the table yourself](#re-derive-the-table-yourself).
+Measured against `cachyos-niri-noctalia` 1.4.0-1 with
+`diff <pkg-file> <repo-file> | grep -c '^[<>]'` — both sides of every hunk, blank lines
+included (`diff -u` plus `grep -c '^[+-][^+-]'` silently drops them and undercounts: 12
+instead of 18 for `config.kdl`). A snapshot, not a contract: re-run it after any config edit.
 
 | Repo file | Diff lines vs `/etc/skel/.config/` |
 |---|---|
 | `niri/cfg/autostart.kdl` | 0 — identical |
 | `niri/cfg/display.kdl` | 0 — identical |
 | `noctalia/config.toml` | 0 — identical |
-| `niri/cfg/input.kdl` | 3 |
-| `niri/cfg/misc.kdl` | 10 — trailing-brace indentation, plus the cursor theme |
-| `niri/config.kdl` | 12 — the machine-specific `output` block, `workspace` list, final `include` |
+| `niri/cfg/input.kdl` | 6 |
+| `niri/cfg/misc.kdl` | 10 — indentation, plus the cursor theme |
+| `niri/config.kdl` | 18 — the `output` block, `workspace` list, final `include` |
 | `niri/cfg/layout.kdl` | 14 |
 | `niri/cfg/animation.kdl` | 18 |
 | `niri/cfg/rules.kdl` | 18 |
-| `niri/cfg/keybinds.kdl` | 60 |
+| `niri/cfg/keybinds.kdl` | 62 |
 
 `niri/noctalia.kdl` is not part of the package at all; it was added on top by the upstream
 author (Kanagawa colours), together with `kitty/`, `fastfetch/`, `wallpapers/`, `assets/`,
@@ -62,9 +64,9 @@ curl -sSL -H 'User-Agent: pacman/7.0.0 (Linux x86_64) libalpm/15.0.0' -o /tmp/ri
 bsdtar -xf /tmp/rice.pkg.tar.zst -C /tmp/rice etc/skel
 skel=/tmp/rice/etc/skel/.config
 for f in $(cd "$skel" && find niri -name '*.kdl' | sort); do
-  printf '%3s  %s\n' "$(diff -u "$skel/$f" "$repo/$f" | grep -c '^[+-][^+-]')" "$f"
+  printf '%3s  %s\n' "$(diff "$skel/$f" "$repo/$f" | grep -c '^[<>]')" "$f"
 done
-printf '%3s  %s\n' "$(diff -u "$skel/noctalia/config.toml" "$repo/noctalia/config.toml" | grep -c '^[+-][^+-]')" noctalia/config.toml
+printf '%3s  %s\n' "$(diff "$skel/noctalia/config.toml" "$repo/noctalia/config.toml" | grep -c '^[<>]')" noctalia/config.toml
 ```
 
 If the package version moved, the numbers move with it. The `-H 'User-Agent: pacman…'`
