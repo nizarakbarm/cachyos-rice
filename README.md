@@ -203,7 +203,14 @@ XDG_CURRENT_DESKTOP=niri dbus-run-session -- /usr/lib/xdg-desktop-portal --verbo
   grep -i 'portal configuration\|Preferred'
 ```
 
-The wallpaper lives in [`wallpapers/`](wallpapers), set it up through Noctalia or however you normally do.
+The wallpaper lives in [`wallpapers/`](wallpapers). Set your own through Noctalia; it persists
+per output in `settings.toml`:
+
+```bash
+noctalia msg wallpaper-set ~/Pictures/Wallpapers/mine.jpg    # every output
+noctalia msg wallpaper-set DP-3 ~/Pictures/Wallpapers/mine.jpg
+noctalia msg config-get wallpaper.fill_mode                  # crop is the default
+```
 
 **6. Give GTK and Qt apps the same dark theme**
 
