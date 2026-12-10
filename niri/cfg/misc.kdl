@@ -1,5 +1,7 @@
     prefer-no-csd
-    screenshot-path null
+    // Screenshots go to disk; niri's own actions (CTRL+Shift+1/2/3) use this.
+    screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+    // null would keep them on the clipboard only.
 
     environment {
         ELECTRON_OZONE_PLATFORM_HINT "auto"

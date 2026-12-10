@@ -264,6 +264,7 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
+| `screenshot-path` points at `~/Pictures/Screenshots` | it was `null`, so `CTRL+Shift+1/2/3` put the shot on the clipboard and saved nothing |
 | `xdg-desktop-portal/niri-portals.conf` added | niri ships one preferring the Mutter-only gnome backend, so ScreenCast/Screenshot had no working implementation; this copy keeps its keys and routes those two to `wlr` |
 | Dead `output "HDMI-A-1"` block commented out | that connector and 100 Hz mode exist on one machine only; Niri otherwise ignores it silently |
 | [`SECURITY.md`](SECURITY.md) and [`PROVENANCE.md`](PROVENANCE.md) | state what the repo can execute, and that the base configs are CachyOS's own |
