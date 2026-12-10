@@ -219,6 +219,16 @@ That setting is per user, not per session, so GTK apps in your KDE session chang
 want Qt apps styled by Kvantum instead, set `QT_QPA_PLATFORMTHEME "kvantum"` in `cfg/misc.kdl`
 and skip this step — but then GTK and Qt apps will not match each other.
 
+The cursor is a separate setting: `cfg/misc.kdl` declares
+`xcursor-theme "capitaine-cursors"`, which CachyOS ships, but GTK apps read
+`org.gnome.desktop.interface cursor-theme` instead. If those disagree you get two cursors in
+one session. Check the pair and make them match:
+
+```bash
+gsettings get org.gnome.desktop.interface cursor-theme
+grep xcursor-theme ~/.config/niri/cfg/misc.kdl
+```
+
 **7. Log out and back in** if you replaced your Niri config. Before you do, make sure Niri can parse it:
 
 ```bash
@@ -278,6 +288,7 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
+| Cursor-theme consistency step added | `cfg/misc.kdl` sets the X cursor while GTK apps read the gsettings value; on a KDE base they differ (`capitaine-cursors` vs `Bibata-Modern-Ice`) |
 | GTK theme step added, Kvantum left to KDE | `QT_QPA_PLATFORMTHEME "gtk3"` means Qt apps read the GTK theme; without `adw-gtk-theme` the session falls back to Breeze while the rice's palette is Kanagawa |
 | `screenshot-path` points at `~/Pictures/Screenshots` | it was `null`, so `CTRL+Shift+1/2/3` put the shot on the clipboard and saved nothing |
 | `xdg-desktop-portal/niri-portals.conf` added | niri ships one preferring the Mutter-only gnome backend, so ScreenCast/Screenshot had no working implementation; this copy keeps its keys and routes those two to `wlr` |
