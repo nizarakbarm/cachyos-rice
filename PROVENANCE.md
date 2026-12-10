@@ -34,7 +34,8 @@ Measured against `cachyos-niri-noctalia` 1.4.0-1, counted with the script under
 author (Kanagawa colours), together with `kitty/`, `fastfetch/`, `wallpapers/`, `assets/`,
 `screenshots/`.
 
-Added by this fork: `SECURITY.md`, `PROVENANCE.md`, `xdg-desktop-portal/niri-portals.conf`,
+Added by this fork: `SECURITY.md`, `PROVENANCE.md`, `xdg-desktop-portal/niri-portals.conf`
+(extends the copy `niri` ships in `/usr/share`, it is not from the CachyOS package),
 `.github/workflows/validate.yml`.
 
 ## Consequence

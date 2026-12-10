@@ -178,13 +178,25 @@ niri msg outputs
 
 `niri/cfg/keybinds.kdl` spawns `firefox` (<kbd>Mod</kbd>+<kbd>B</kbd>) and `nautilus` (<kbd>Mod</kbd>+<kbd>E</kbd>). Point them at what you actually run.
 
-`niri/cfg/misc.kdl` sets `XDG_CURRENT_DESKTOP "niri"`, and stock
-`/usr/share/xdg-desktop-portal/` has no backend entry for that name, so screencast and file
-dialogs do nothing. Copy the portal config with the rest:
+Screencast and screenshot go through `xdg-desktop-portal`. `niri` ships
+`/usr/share/xdg-desktop-portal/niri-portals.conf`, which prefers `gnome;gtk;` — but the
+gnome backend is Mutter-based and cannot run under niri, so out of the box OBS and
+browser screen share find nothing. Install the backend that speaks niri's protocol, plus
+the keyring the shipped file asks for:
 
 ```bash
+sudo pacman -S --needed xdg-desktop-portal-wlr gnome-keyring
 mkdir -p ~/.config/xdg-desktop-portal
 cp -n xdg-desktop-portal/niri-portals.conf ~/.config/xdg-desktop-portal/
+```
+
+`xdg-desktop-portal/niri-portals.conf` keeps every key of the stock file and only routes
+`ScreenCast` / `Screenshot` to `wlr` (niri implements `zwlr_screencopy_manager_v1`).
+Check it resolved:
+
+```bash
+XDG_CURRENT_DESKTOP=niri dbus-run-session -- /usr/lib/xdg-desktop-portal --verbose 2>&1 |
+  grep -i 'portal configuration\|Preferred'
 ```
 
 The wallpaper lives in [`wallpapers/`](wallpapers), set it up through Noctalia or however you normally do.
@@ -248,7 +260,7 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
-| `xdg-desktop-portal/niri-portals.conf` added | `XDG_CURRENT_DESKTOP` is `niri`, and no `niri-portals.conf` exists in the package, so the portal picked no backend |
+| `xdg-desktop-portal/niri-portals.conf` added | niri ships one preferring the Mutter-only gnome backend, so ScreenCast/Screenshot had no working implementation; this copy keeps its keys and routes those two to `wlr` |
 | Dead `output "HDMI-A-1"` block commented out | that connector and 100 Hz mode exist on one machine only; Niri otherwise ignores it silently |
 | [`SECURITY.md`](SECURITY.md) and [`PROVENANCE.md`](PROVENANCE.md) | state what the repo can execute, and that the base configs are CachyOS's own |
 
