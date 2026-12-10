@@ -215,7 +215,14 @@ sudo pacman -S --needed adw-gtk-theme
 gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 ```
 
-That setting is per user, not per session, so GTK apps in your KDE session change too. If you
+Pair it with a dark icon theme, since the icon setting is separate from the theme and often
+defaults to a light set:
+
+```bash
+gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark
+```
+
+Both settings are per user, not per session, so GTK apps in your KDE session change too. If you
 want Qt apps styled by Kvantum instead, set `QT_QPA_PLATFORMTHEME "kvantum"` in `cfg/misc.kdl`
 and skip this step — but then GTK and Qt apps will not match each other.
 
