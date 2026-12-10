@@ -14,20 +14,25 @@ The upstream repo's `niri/` tree is a recolour of the config that ships inside C
 signed package `cachyos-niri-noctalia`, installed under `/etc/skel/.config/`. It is not
 written from scratch.
 
+Measured against `cachyos-niri-noctalia` 1.4.0-1, counted with the script under
+[Re-derive the table yourself](#re-derive-the-table-yourself).
+
 | Repo file | Diff lines vs `/etc/skel/.config/` |
 |---|---|
 | `niri/cfg/autostart.kdl` | 0 — identical |
 | `niri/cfg/display.kdl` | 0 — identical |
 | `noctalia/config.toml` | 0 — identical |
-| `niri/cfg/input.kdl` | 6 |
+| `niri/cfg/input.kdl` | 3 |
+| `niri/cfg/misc.kdl` | 10 — trailing-brace indentation, plus the cursor theme |
+| `niri/config.kdl` | 12 — the machine-specific `output` block, `workspace` list, final `include` |
 | `niri/cfg/layout.kdl` | 14 |
 | `niri/cfg/animation.kdl` | 18 |
 | `niri/cfg/rules.kdl` | 18 |
-| `niri/config.kdl` | 18 (mostly the machine-specific output block) |
-| `niri/cfg/keybinds.kdl` | 62 |
+| `niri/cfg/keybinds.kdl` | 60 |
 
-Added on top by the upstream author: `niri/noctalia.kdl` (Kanagawa colours), `kitty/`,
-`fastfetch/`, `wallpapers/`, `assets/`, `screenshots/`.
+`niri/noctalia.kdl` is not part of the package at all; it was added on top by the upstream
+author (Kanagawa colours), together with `kitty/`, `fastfetch/`, `wallpapers/`, `assets/`,
+`screenshots/`.
 
 ## Consequence
 
@@ -43,17 +48,28 @@ base layout.
 
 ## Re-derive the table yourself
 
+Run from the repo root:
+
 ```bash
+repo=$PWD
+mkdir -p /tmp/rice
 pkg=$(pacman -Sp cachyos-niri-noctalia | tail -1)
 curl -sSL -H 'User-Agent: pacman/7.0.0 (Linux x86_64) libalpm/15.0.0' -o /tmp/rice.pkg.tar.zst "$pkg"
 bsdtar -xf /tmp/rice.pkg.tar.zst -C /tmp/rice etc/skel
-for f in $(cd niri && find . -name '*.kdl'); do
-  diff -u "/tmp/rice/etc/skel/.config/niri/${f#./}" "niri/${f#./}" | grep -c '^[+-][^+-]'
+skel=/tmp/rice/etc/skel/.config
+for f in $(cd "$skel" && find niri -name '*.kdl' | sort); do
+  printf '%3s  %s\n' "$(diff -u "$skel/$f" "$repo/$f" | grep -c '^[+-][^+-]')" "$f"
 done
+printf '%3s  %s\n' "$(diff -u "$skel/noctalia/config.toml" "$repo/noctalia/config.toml" | grep -c '^[+-][^+-]')" noctalia/config.toml
 ```
 
-If the package version moved, the numbers move with it. The package's `.INSTALL` only
-prints notices; it writes nothing to any home directory.
+If the package version moved, the numbers move with it. The `-H 'User-Agent: pacman…'`
+matters: some CachyOS mirrors serve a JavaScript challenge page to a plain `curl`, and you
+would extract an HTML file.
+
+The package ships no `.INSTALL` script (`bsdtar -tf /tmp/rice.pkg.tar.zst | grep INSTALL`
+prints nothing). Its payload touches `/etc/skel` and `/etc/dconf`; nothing in a home
+directory.
 
 ## License and credit
 

@@ -232,7 +232,8 @@ This fork keeps the look and removes the parts that made the upstream repo awkwa
 |---|---|
 | `fastfetch/config.jsonc` uses the built-in `CachyOS` logo | the shipped config pointed at `~/.config/fastfetch/logo.png`, which the repo never contained, so the logo silently vanished |
 | `Mod`+`Return` hotkey title says *kitty*, not *Alacritty* | the overlay advertised a terminal the binding does not start |
-| Cursor theme declared once (`niri/cfg/misc.kdl`) | `niri/config.kdl` declared a second one, so the theme depended on include order |
+| Cursor theme declared once (`niri/cfg/misc.kdl`) | `niri/config.kdl` declared a second `cursor` block, and niri keeps the last one, so the theme came down to include order. The one left standing is `capitaine-cursors`; the old `niri/config.kdl` block asked for `Bibata-Modern-Classic` ([`capitaine-cursors`](https://archlinux.org/packages/extra/any/capitaine-cursors/) is in Arch `extra`) |
+| `.github/workflows/validate.yml` | every `niri/**/*.kdl` goes through `niri validate` in an Arch container on push, so a broken KDL no longer ships silently |
 | Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
 | `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
 | Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |

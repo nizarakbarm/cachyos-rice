@@ -1,0 +1,30 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  niri-config:
+    name: niri config
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      # git for actions/checkout, niri for `niri validate`. Both from the Arch repos.
+      - name: Install niri
+        run: pacman -Syu --noconfirm --needed git niri
+
+      - uses: actions/checkout@v4
+
+      - name: Validate every niri/**/*.kdl
+        run: |
+          status=0
+          for f in $(find niri -name '*.kdl' | sort); do
+            echo "=== $f"
+            niri validate -c "$f" || status=1
+          done
+          exit $status

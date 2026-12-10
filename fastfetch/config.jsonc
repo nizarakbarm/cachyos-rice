@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.66.0/doc/json_schema.json",
+  "$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.72.0/doc/json_schema.json",
 "logo": {
   "type": "builtin",
   "source": "CachyOS",

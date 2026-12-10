@@ -17,7 +17,7 @@ file $(git ls-files)
 |---|---|
 | Install scripts | none |
 | `PKGBUILD` / build step | none |
-| Binaries or archives | none — only `.kdl`, `.toml`, `.conf`, `.jsonc`, `.md`, `.svg`, `.png`, `.jpg` |
+| Binaries or archives | none — only `.kdl`, `.toml`, `.conf`, `.jsonc`, `.md`, `.svg`, `.png`, `.jpg`, plus `.gitignore` and `LICENSE` |
 | AUR packages | none requested |
 | `curl … \| sh` or `eval` | none |
 | Network access during install | none |
@@ -56,8 +56,9 @@ manually cloned `PKGBUILD`.
 # 1. nothing executes
 git ls-files '*.sh' '*.fish' 'PKGBUILD' 'Makefile'
 
-# 2. nothing pulls the network
-rg -n 'curl|wget|http://|https://|eval|base64|sudo|pkexec' --glob '!*.md' --glob '!assets/*'
+# 2. nothing fetches: the only hits are the $schema hint in fastfetch/config.jsonc
+#    and wiki links in comments
+rg -n 'curl|wget|http://|https://|eval|base64|sudo|pkexec' --glob '!*.md' --glob '!*.svg'
 
 # 3. see every command the config can start
 rg -n 'spawn' niri/
@@ -66,7 +67,8 @@ rg -n 'spawn' niri/
 ## Rollback
 
 ```bash
-backup=$(ls -d ~/.config-backup/*/ | tail -1)   # newest backup
+backup=$(ls -d ~/.config-backup/*/ 2>/dev/null | tail -1)   # newest backup
+[ -n "$backup" ] || { echo "no backup under ~/.config-backup, nothing restored"; exit 1; }
 cp -a "$backup". ~/.config/
 ```
 
