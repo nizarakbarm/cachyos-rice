@@ -344,6 +344,120 @@ overrides go under <code>[bar.default.monitor."DP-3"]</code> in the same file.
 Sure, grab it from <a href="wallpapers"><code>wallpapers/</code></a>.
 </details>
 
+<h3 id="session-behaviour">Session behaviour</h3>
+
+<details>
+<summary><b>How do I change when the screen locks?</b></summary>
+<br>
+Same file as the bar: <code>~/.local/state/noctalia/settings.toml</code>. That file is written by
+the daemon, not shipped here, and it holds one table per idle action plus the order the action
+list runs in:
+
+```toml
+[idle]
+behavior_order = [ 'lock', 'screen-off', 'lock-and-suspend' ]
+pre_action_fade_seconds = 2.0
+
+[idle.behavior.lock]
+action = "lock"
+command = ""
+enabled = true
+locked_timeout = 0.0
+resume_command = ""
+timeout = 600.0
+```
+
+`enabled = false` switches an entry off. `action` is what runs
+(<code>lock</code>, <code>screen_off</code>, <code>lock_and_suspend</code>),
+<code>timeout</code> is an inactivity timeout in seconds, <code>locked_timeout</code> a second
+one measured while the session is already locked, and <code>command</code> /
+<code>resume_command</code> replace the built-in action with a command when set. Values in the
+file here: lock 600 s, screen-off 660 s, lock-and-suspend 900 s with
+<code>enabled = false</code>.
+
+> [!WARNING]
+> Do not set these with <code>noctalia msg config-set idle.behavior.…</code>. That call takes the
+> path as a table to replace, so <code>config-set idle.behavior.screen-off.enabled true</code>
+> drops the whole <code>idle.behavior</code> table and writes back only the key you named. The
+> referenced behaviour is left with <code>timeout = 0.0</code> and <code>action = ""</code>, which
+> is not "immediately" — it is a broken action and no schedule at all. Edit the TOML block and
+> reload instead:
+
+```bash
+# edit ~/.local/state/noctalia/settings.toml, then
+noctalia msg config-reload
+```
+
+Read back what the daemon actually holds, without touching it:
+
+```bash
+noctalia msg config-get idle.behavior.lock
+# action = 'lock' / enabled = true / timeout = 600.0 / locked_timeout = 0.0
+```
+</details>
+
+<details>
+<summary><b>Why can't Firefox or OBS share my screen?</b></summary>
+<br>
+<code>cfg/misc.kdl</code> exports <code>XDG_CURRENT_DESKTOP=niri</code>, and portals pick their
+backend from that. Niri speaks <code>zwlr_screencopy_manager_v1</code>; it does not implement
+<code>ext-image-copy-capture</code>. So the backend that works is
+<code>xdg-desktop-portal-wlr</code>, and the one that looks like the default in Niri's own
+<code>niri-portals.conf</code> cannot help:
+
+| Backend | ScreenCast | Why |
+|---|---|---|
+| `xdg-desktop-portal-wlr` | **yes** | uses `zwlr_screencopy_manager_v1`, which Niri implements |
+| `xdg-desktop-portal-gnome` | no | its Portal says `UseIn=gnome`, and the implementation is `org.gnome.Mutter.ScreenCast` / `org.gnome.Shell.Screenshot` — Mutter only, nothing to talk to under Niri |
+| `xdg-desktop-portal-gtk` | no | its `gtk.portal` `Interfaces=` line lists FileChooser, AppChooser, Print, Notification, Inhibit, Access, Account, Email, DynamicLauncher, Lockdown, Settings — no ScreenCast, no Screenshot |
+
+Niri ships <code>/usr/share/xdg-desktop-portal/niri-portals.conf</code> with
+<code>default=gnome;gtk;</code> and never names a ScreenCast backend, so out of the box there is
+no candidate and sharing just fails. Put the mapping in your own file, which overrides it:
+
+```ini
+# ~/.config/xdg-desktop-portal/niri-portals.conf
+[preferred]
+default=gnome;gtk;
+org.freedesktop.impl.portal.Access=gtk;
+org.freedesktop.impl.portal.Notification=gtk;
+org.freedesktop.impl.portal.Secret=gnome-keyring;
+org.freedesktop.impl.portal.ScreenCast=wlr;
+org.freedesktop.impl.portal.Screenshot=wlr;
+```
+
+```bash
+sudo pacman -S xdg-desktop-portal-wlr
+systemctl --user restart xdg-desktop-portal
+```
+
+Screenshots do not go through any portal here. <kbd>CTRL</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>
+in <code>cfg/keybinds.kdl</code> call Niri's own <code>screenshot</code>,
+<code>screenshot-screen</code> and <code>screenshot-window</code> actions, and
+<code>screenshot-path</code> in <code>cfg/misc.kdl</code> decides where the PNG lands
+(<code>~/Pictures/Screenshots/</code>). They work with no portal installed at all.
+</details>
+
+<details>
+<summary><b>Do I need to autostart xwayland-satellite for X11 apps?</b></summary>
+<br>
+No. Niri 26.04 has the integration built in: it creates the X11 socket, exports
+<code>$DISPLAY</code>, and spawns <code>xwayland-satellite</code> when the first X11 client
+connects, restarting it if it dies. All you need is the binary in <code>$PATH</code>:
+
+```bash
+sudo pacman -S xwayland-satellite   # 0.8.3 here; niri needs >= 0.7
+echo "$DISPLAY"                     # :0 set by niri, not by you
+pgrep -af xwayland-satellite        # empty until an X11 client shows up
+xdpyinfo >/dev/null && pgrep -af xwayland-satellite   # now it is running
+```
+
+Only add a <code>spawn-at-startup</code> line if you deliberately turned the built-in integration
+off — with it on, niri's docs tell you to drop any hand-rolled <code>xwayland-satellite</code>
+line. X11 apps that place their own windows at absolute coordinates (bars, some launchers) still
+misbehave — those want a nested compositor such as <code>labwc</code>.
+</details>
+
 <br>
 
 <h2 id="fork"><a href="#fork">#</a> Fork changes</h2>
