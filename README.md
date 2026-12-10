@@ -135,10 +135,13 @@ cachyos-rice/
 **1. Install the basics**
 
 ```bash
-sudo pacman -S niri kitty fastfetch noctalia
+sudo pacman -S niri kitty fastfetch noctalia wl-clipboard brightnessctl playerctl
 ```
 
-All four come from the Arch or CachyOS repos. There is **no AUR, no `curl | bash`, no build step and no script in this repo** — [SECURITY.md](SECURITY.md) lists what to check before you copy anything.
+`wl-clipboard`, `brightnessctl` and `playerctl` are what the bar's clipboard, brightness and
+media widgets call; without them those widgets render but do nothing.
+
+All of them come from the Arch or CachyOS repos. There is **no AUR, no `curl | bash`, no build step and no script in this repo** — [SECURITY.md](SECURITY.md) lists what to check before you copy anything.
 
 **2. Clone the repo**
 
