@@ -7,14 +7,14 @@ include "./cfg/layout.kdl"
 include "./cfg/rules.kdl"
 include "./cfg/misc.kdl"
 
+// Machine specific: `niri msg outputs` prints your connector and its modes.
+// Delete the whole block to let Niri pick the preferred mode automatically.
 output "HDMI-A-1" {
     mode "1920x1080@100.00"
 }
 
-cursor {
-    xcursor-theme "Bibata-Modern-Classic"
-    xcursor-size 24
-}
+// The cursor theme lives in cfg/misc.kdl only. Two `cursor` blocks in one
+// config is how you get a theme that changes depending on include order.
 
 workspace "1"
 workspace "2"

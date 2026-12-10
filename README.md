@@ -23,6 +23,9 @@ My first proper Linux rice, built right after moving to **CachyOS**. It's a quie
 I wanted a setup that stays out of the way. The configs are split into small files, so you can steal single pieces without pulling in the whole thing.
 
 > [!NOTE]
+> Fork of [mejivith/cachyos-rice](https://github.com/mejivith/cachyos-rice). The Niri configs descend from CachyOS's own signed `cachyos-niri-noctalia` package, not from scratch — [PROVENANCE.md](PROVENANCE.md) shows the diff, so you can take the distro package instead of trusting a stranger's fork.
+
+> [!NOTE]
 > It's a work in progress. I'm new to ricing, so expect things to change as I figure out what I like.
 
 <br>
@@ -130,42 +133,58 @@ cachyos-rice/
 **1. Install the basics**
 
 ```bash
-sudo pacman -S niri kitty fastfetch
+sudo pacman -S niri kitty fastfetch noctalia
 ```
 
-Noctalia isn't in this one-liner, so follow the [install guide in its repo](https://github.com/noctalia-dev/noctalia-shell) for your setup.
+All four come from the Arch or CachyOS repos. There is **no AUR, no `curl | bash`, no build step and no script in this repo** — [SECURITY.md](SECURITY.md) lists what to check before you copy anything.
 
 **2. Clone the repo**
 
 ```bash
-git clone https://github.com/mejivith/cachyos-rice.git
+git clone https://github.com/nizarakbarm/cachyos-rice.git
 cd cachyos-rice
 ```
 
 **3. Back up what you have**
 
 ```bash
-mkdir -p ~/.config-backup
+backup=~/.config-backup/$(date +%F_%H%M%S)
+mkdir -p "$backup"
 for d in niri noctalia kitty fastfetch; do
-  [ -d ~/.config/$d ] && cp -a ~/.config/$d ~/.config-backup/
+  [ -d ~/.config/$d ] && cp -a ~/.config/$d "$backup/"
 done
+echo "rollback: cp -a $backup/. ~/.config/"
 ```
 
 **4. Copy the configs you want**
 
 ```bash
-cp -a niri noctalia kitty fastfetch ~/.config/
+cp -an niri noctalia kitty fastfetch ~/.config/
 ```
+
+`-n` refuses to overwrite an existing file, so nothing of yours disappears silently. To replace a directory on purpose, delete it first (`rm -r ~/.config/niri`) so the command you ran says what you meant.
 
 Only want the terminal? Copy just `kitty` and `fastfetch`. Only curious about the Niri layout? Take `niri/cfg/layout.kdl` and `animation.kdl`. Nobody says you need everything.
 
+**5. Fix the machine-specific parts**
+
+`niri/config.kdl` pins one output and one mode. Print yours:
+
+```bash
+niri msg outputs
+```
+
+`niri/cfg/keybinds.kdl` spawns `firefox` (<kbd>Mod</kbd>+<kbd>B</kbd>) and `nautilus` (<kbd>Mod</kbd>+<kbd>E</kbd>). Point them at what you actually run.
+
 The wallpaper lives in [`wallpapers/`](wallpapers), set it up through Noctalia or however you normally do.
 
-**5. Log out and back in** if you replaced your Niri config. Before you do, make sure Niri can parse it:
+**6. Log out and back in** if you replaced your Niri config. Before you do, make sure Niri can parse it:
 
 ```bash
 niri validate
 ```
+
+Your current desktop is untouched: Niri adds a session at the login screen, it does not remove one.
 
 <br>
 
@@ -202,6 +221,22 @@ The one I'm running at the time of writing. Noctalia moves fast, so if something
 <br>
 Sure, grab it from <a href="wallpapers"><code>wallpapers/</code></a>.
 </details>
+
+<br>
+
+<h2 id="fork"><a href="#fork">#</a> Fork changes</h2>
+
+This fork keeps the look and removes the parts that made the upstream repo awkward to trust or to install.
+
+| Change | Why |
+|---|---|
+| `fastfetch/config.jsonc` uses the built-in `CachyOS` logo | the shipped config pointed at `~/.config/fastfetch/logo.png`, which the repo never contained, so the logo silently vanished |
+| `Mod`+`Return` hotkey title says *kitty*, not *Alacritty* | the overlay advertised a terminal the binding does not start |
+| Cursor theme declared once (`niri/cfg/misc.kdl`) | `niri/config.kdl` declared a second one, so the theme depended on include order |
+| Install steps use `cp -an` with a timestamped backup and a printed rollback | `cp -a` silently replaced existing configs |
+| `noctalia` is in the install one-liner | it is in `extra` and `cachyos-extra-v4`; the AUR step upstream implied is not needed |
+| Machine-specific bits are called out as steps, not as a warning | the pinned `output "HDMI-A-1"` block breaks every other machine |
+| [`SECURITY.md`](SECURITY.md) and [`PROVENANCE.md`](PROVENANCE.md) | state what the repo can execute, and that the base configs are CachyOS's own |
 
 <br>
 
